@@ -16,6 +16,7 @@ import (
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/protobuf/encoding/protojson"
 
 	allnetv1 "github.com/Duke40199/sega-idac-client/gen/allnetv1"
 	healthv1 "github.com/Duke40199/sega-idac-client/gen/healthv1"
@@ -71,6 +72,18 @@ type Gateway struct {
 func NewGateway(ctx context.Context, cfg config.Config) (*Gateway, error) {
 	mux := runtime.NewServeMux(
 		runtime.WithRoutingErrorHandler(routingErrorHandler),
+		// Emit JSON using the proto field names (snake_case) instead of the
+		// default lowerCamelCase. Input still accepts both snake_case and
+		// camelCase.
+		runtime.WithMarshalerOption(runtime.MIMEWildcard, &runtime.JSONPb{
+			MarshalOptions: protojson.MarshalOptions{
+				UseProtoNames:   true,
+				EmitUnpopulated: true,
+			},
+			UnmarshalOptions: protojson.UnmarshalOptions{
+				DiscardUnknown: true,
+			},
+		}),
 	)
 	endpoint := cfg.GetGRPCCfg().DialAddr()
 	opts := []grpc.DialOption{grpc.WithTransportCredentials(insecure.NewCredentials())}

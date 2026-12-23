@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"strconv"
 	"strings"
@@ -45,9 +46,13 @@ func (c *SegaIDACClient) makeHTTPRequest(ctx context.Context, url string, out an
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
+		// Log the exact URL so a wrong substituted value (course/round/area) or a
+		// bad host/path is visible in the pod logs instead of a bare status code.
+		log.Printf("[sega] upstream %d for GET %s", resp.StatusCode, url)
 		return fmt.Errorf("status code %d", resp.StatusCode)
 	}
 	if err := json.NewDecoder(resp.Body).Decode(out); err != nil {
+		log.Printf("[sega] decode failed for GET %s: %v", url, err)
 		return fmt.Errorf("decoding response: %w", err)
 	}
 	return nil

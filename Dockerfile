@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Multi-arch static build for sega-idac-client (HTTP gateway :8080 + gRPC :50051).
-FROM --platform=$BUILDPLATFORM golang:1.25 AS build
+FROM --platform=$BUILDPLATFORM golang:1.26 AS build
 ARG TARGETOS TARGETARCH
 WORKDIR /src
 COPY go.mod go.sum ./
